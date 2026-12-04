@@ -371,3 +371,15 @@ The prior 2026-09-29 screenshot is archived as `design/screenshots/previous-femu
 ## Status
 
 This is not a four-app stage. The current FEMU screenshot proves three visible app surfaces and the Linux help surface. It does not prove a fourth tile, Files presentation, or external Browser connectivity. The restart-only NativeTheme control plane remains a separate draft change and is not implied by this run.
+
+## License
+
+Original Instrument Studio material is available under the [repository license](LICENSE),
+which uses the same two-clause BSD terms as the pinned Fuchsia userspace source.
+
+Fuchsia-derived material retains its upstream copyright and license notices.
+See the [upstream license](LICENSES/fuchsia/LICENSE) and
+[upstream patent grant](LICENSES/fuchsia/PATENTS), preserved from Fuchsia revision
+[`85d1818a43cb152bf09a0a58ac571012f6ead5e7`](https://fuchsia.googlesource.com/fuchsia/+/85d1818a43cb152bf09a0a58ac571012f6ead5e7).
+The upstream patent grant applies as stated in that file. Third-party material
+remains subject to its own terms.
