@@ -10,6 +10,8 @@ SQ02_TRACKED_PATHS = frozenset({
     "tools/native_theme/desktop-ui-host-qualifier/Cargo.toml",
     "tools/native_theme/desktop-ui-host-qualifier/Cargo.lock",
     "scripts/test-native-theme-p4-u1.py",
+    "scripts/test-fuchsia-main-773f2e12-port.py",
+    "overlays/fuchsia/src/ui/bin/tiling_wm/src/chrome.rs",
     "overlays/fuchsia/src/ui/bin/tiling_wm/src/observability.rs",
     "overlays/fuchsia/src/ui/bin/tiling_wm/src/instrument_studio_main.rs",
     "overlays/fuchsia/src/ui/bin/tiling_wm/meta/tiling_wm.cml",

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TILING = ROOT / "overlays/fuchsia/src/ui/bin/tiling_wm"
 BUILD = TILING / "BUILD.gn"
 SENTINEL = "## BAZEL2GN SENTINEL - DO NOT EDIT BELOW THIS LINE ##"
+GENERATED_TAIL_SHA256 = "0ca321e45d4755e2d5527078b33ef775130b69951002087187bf033170961273"
 UPSTREAM_MAIN_SHA256 = "660b1c9331f8864061001a30e733efeb0627e072616908c8d4589f766c136856"
 FUCHSIA_SHA = "773f2e123b0ecff7404e40dcd45c42a4db26854f"
 INTEGRATION_SHA = "66547f7674197e072fb45f3be30e07d8c1cd5791"
@@ -16,10 +17,14 @@ INTEGRATION_SHA = "66547f7674197e072fb45f3be30e07d8c1cd5791"
 build = BUILD.read_text()
 assert build.count(SENTINEL) == 1, "BUILD.gn must contain one bazel2gn sentinel"
 explicit, generated = build.split(SENTINEL, 1)
+generated_tail = SENTINEL.encode() + BUILD.read_bytes().split(SENTINEL.encode(), 1)[1]
+assert hashlib.sha256(generated_tail).hexdigest() == GENERATED_TAIL_SHA256
 assert not (TILING / "BUILD.bazel").exists(), "overlay must preserve upstream BUILD.bazel authority"
 
 for text in (
     'rustc_binary("instrument_studio_bin")',
+    'rustc_test("instrument_studio_bin_test")',
+    'output_name = "instrument_studio_tiling_wm_bin_test"',
     'source_root = "src/instrument_studio_main.rs"',
     '"//prebuilt/third_party/fonts/material/MaterialIcons-Regular.ttf"',
     '"//prebuilt/third_party/fonts/roboto/Roboto-Regular.ttf"',
@@ -31,6 +36,10 @@ for text in (
     'fuchsia_package("driver_package")',
 ):
     assert text in explicit, f"missing explicit Instrument Studio graph entry: {text}"
+
+assert "with_unit_tests = true" not in explicit
+for shared in ("sources", "inputs", "deps"):
+    assert explicit.count(f"{shared} = _instrument_studio_{shared}") == 2
 
 assert explicit.count('cm_label = ":instrument_studio_component_manifest"') == 2
 assert 'component_name = "tiling_wm"' in explicit

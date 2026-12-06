@@ -543,3 +543,29 @@ fn meter_color(t: f32, hot: ui_comp::ColorRgba, cold: ui_comp::ColorRgba) -> ui_
         1.0,
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{ChromeState, TileTitle};
+
+    #[test]
+    fn chrome_state_keeps_layout_metadata() {
+        let state = ChromeState {
+            order: vec!["terminal".to_string(), "browser".to_string()],
+            active_border_px: 3,
+            tile_titles: vec![TileTitle {
+                x: 12,
+                y: 24,
+                label: "Terminal".to_string(),
+            }],
+            ..ChromeState::default()
+        };
+
+        assert_eq!(state.order, ["terminal", "browser"]);
+        assert_eq!(state.active_border_px, 3);
+        assert_eq!(state.tile_titles.len(), 1);
+        assert_eq!(state.tile_titles[0].x, 12);
+        assert_eq!(state.tile_titles[0].y, 24);
+        assert_eq!(state.tile_titles[0].label, "Terminal");
+    }
+}

@@ -4,58 +4,74 @@
 
 import("//build/components.gni")
 import("//build/rust/rustc_binary.gni")
+import("//build/rust/rustc_test.gni")
 
 # Instrument Studio is an explicit GN layer over the upstream Bazel-owned
 # tiling_wm graph below. Distinct target and source-root names keep upstream
 # bin/tiling_wm_bin_test/tiling_wm_tests buildable and regenerable.
+_instrument_studio_sources = [
+  "src/chrome.rs",
+  "src/chrome_text.rs",
+  "src/instrument_studio_main.rs",
+  "src/observability.rs",
+  "src/policy.rs",
+]
+
+_instrument_studio_inputs = [
+  "//prebuilt/third_party/fonts/material/MaterialIcons-Regular.ttf",
+  "//prebuilt/third_party/fonts/roboto/Roboto-Regular.ttf",
+]
+
+_instrument_studio_deps = [
+  ":tiling_wm_config",
+  "//sdk/fidl/fuchsia.element:fuchsia.element_rust",
+  "//sdk/fidl/fuchsia.images2:fuchsia.images2_rust",
+  "//sdk/fidl/fuchsia.math:fuchsia.math_rust",
+  "//sdk/fidl/fuchsia.session.scene:fuchsia.session.scene_rust",
+  "//sdk/fidl/fuchsia.session.window:fuchsia.session.window_rust",
+  "//sdk/fidl/fuchsia.ui.composition:fuchsia.ui.composition_rust",
+  "//sdk/fidl/fuchsia.ui.focus:fuchsia.ui.focus_rust",
+  "//sdk/fidl/fuchsia.ui.views:fuchsia.ui.views_rust",
+  "//sdk/rust/zx",
+  "//src/fuchsia-desktop/desktop_ui",
+  "//src/fuchsia-desktop/theme_service:fuchsia.instrumentstudio.theme_rust",
+  "//src/lib/diagnostics/inspect/runtime/rust",
+  "//src/lib/diagnostics/inspect/rust",
+  "//src/lib/fidl/rust/fidl",
+  "//src/lib/fuchsia",
+  "//src/lib/fuchsia-async",
+  "//src/lib/fuchsia-component",
+  "//src/lib/ui/carnelian",
+  "//src/lib/ui/fidl_fuchsia_ui_views_ext:lib",
+  "//src/lib/ui/fuchsia-framebuffer",
+  "//src/lib/ui/fuchsia-scenic",
+  "//third_party/rust_crates:anyhow",
+  "//third_party/rust_crates:euclid",
+  "//third_party/rust_crates:futures",
+  "//third_party/rust_crates:log",
+  "//third_party/rust_crates:rand",
+]
+
 rustc_binary("instrument_studio_bin") {
   output_name = "tiling_wm"
   source_root = "src/instrument_studio_main.rs"
-  with_unit_tests = true
   edition = "2024"
+  sources = _instrument_studio_sources
+  inputs = _instrument_studio_inputs
+  deps = _instrument_studio_deps
+}
 
-  inputs = [
-    "//prebuilt/third_party/fonts/material/MaterialIcons-Regular.ttf",
-    "//prebuilt/third_party/fonts/roboto/Roboto-Regular.ttf",
-  ]
-
-  deps = [
-    ":tiling_wm_config",
-    "//sdk/fidl/fuchsia.element:fuchsia.element_rust",
-    "//sdk/fidl/fuchsia.images2:fuchsia.images2_rust",
-    "//sdk/fidl/fuchsia.math:fuchsia.math_rust",
-    "//sdk/fidl/fuchsia.session.scene:fuchsia.session.scene_rust",
-    "//sdk/fidl/fuchsia.session.window:fuchsia.session.window_rust",
-    "//sdk/fidl/fuchsia.ui.composition:fuchsia.ui.composition_rust",
-    "//sdk/fidl/fuchsia.ui.focus:fuchsia.ui.focus_rust",
-    "//sdk/fidl/fuchsia.ui.views:fuchsia.ui.views_rust",
-    "//sdk/rust/zx",
-    "//src/fuchsia-desktop/desktop_ui",
-    "//src/fuchsia-desktop/theme_service:fuchsia.instrumentstudio.theme_rust",
-    "//src/lib/diagnostics/inspect/runtime/rust",
-    "//src/lib/diagnostics/inspect/rust",
-    "//src/lib/fidl/rust/fidl",
-    "//src/lib/fuchsia",
-    "//src/lib/fuchsia-async",
-    "//src/lib/fuchsia-component",
-    "//src/lib/ui/carnelian",
-    "//src/lib/ui/fidl_fuchsia_ui_views_ext:lib",
-    "//src/lib/ui/fuchsia-framebuffer",
-    "//src/lib/ui/fuchsia-scenic",
-    "//third_party/rust_crates:anyhow",
-    "//third_party/rust_crates:euclid",
-    "//third_party/rust_crates:futures",
-    "//third_party/rust_crates:log",
-    "//third_party/rust_crates:rand",
-  ]
-
-  sources = [
-    "src/chrome.rs",
-    "src/chrome_text.rs",
-    "src/instrument_studio_main.rs",
-    "src/observability.rs",
-    "src/policy.rs",
-  ]
+# rustc_binary derives an implicit unit-test output from the production
+# output_name, which collides with the Bazel-owned tiling_wm_bin_test below.
+# Keep the package target stable while giving its explicit test binary a
+# distinct output.
+rustc_test("instrument_studio_bin_test") {
+  output_name = "instrument_studio_tiling_wm_bin_test"
+  source_root = "src/instrument_studio_main.rs"
+  edition = "2024"
+  sources = _instrument_studio_sources
+  inputs = _instrument_studio_inputs
+  deps = _instrument_studio_deps
 }
 
 # GN evaluates get_target_outputs() references in declaration order. Keep a
