@@ -38,6 +38,16 @@ PRIVATE = (
     re.compile(rb"(?i)(?:api[_-]?key|authorization|bearer|client[_-]?secret)\s*[:=]"),
     re.compile(b"(?i)(?:\\." + b"beads|kan" + b"ban|her" + b"mes[_-]?(?:task|session|run)|orchestration[_-]?id)"),
 )
+TOOLCHAIN_FIRST_LINES = {
+    "project-fuchsia-prebuilt": {
+        "cargo": "cargo 1.102.0-nightly (ae8f06eb4 2026-11-21)",
+        "rustc": "rustc 1.102.0-nightly (058c70105 2026-11-24)",
+    },
+    "hosted-official-nightly": {
+        "cargo": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)",
+        "rustc": "rustc 1.99.0-nightly (c98d0cb27 2026-08-12)",
+    },
+}
 
 
 class ReceiptError(ValueError):
@@ -148,16 +158,17 @@ def _manifest(root: Path, value: dict[str, Any], expected_sha: str, expected_tre
     toolchain = exact(value["toolchain"], {"cargo", "origin", "rust_channel", "rustc"}, "toolchain")
     if toolchain["rust_channel"] != "nightly-2026-08-13":
         reject("manifest: Rust channel drift")
-    if toolchain["origin"] not in ("project-fuchsia-prebuilt", "hosted-official-nightly"):
+    if toolchain["origin"] not in TOOLCHAIN_FIRST_LINES:
         reject("manifest: unknown toolchain origin")
+    expected_versions = TOOLCHAIN_FIRST_LINES[toolchain["origin"]]
     for name in ("cargo", "rustc"):
         row = exact(toolchain[name], {"binary_sha256", "name", "version"}, name)
         if row["name"] != name:
             reject(f"manifest: {name} identity drift")
         hash_text(row["binary_sha256"], f"{name} binary hash")
-        text(row["version"], f"{name} version")
-    if "1.99.0-nightly" not in toolchain["rustc"]["version"] or "1.99.0-nightly" not in toolchain["cargo"]["version"]:
-        reject("manifest: unknown Cargo/Rust compiler version")
+        version = text(row["version"], f"{name} version")
+        if version.splitlines()[0] != expected_versions[name]:
+            reject(f"manifest: unknown {name} version for {toolchain['origin']}")
     tracked = value["tracked_source_hashes"]
     expected_files = git(root, "ls-files").splitlines()
     if not isinstance(tracked, dict) or sorted(tracked) != expected_files:
