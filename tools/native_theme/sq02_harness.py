@@ -58,6 +58,7 @@ from sq02_scope import (
     DOC_SCOPE_PATHS,
     DOC_SCOPE_PREFIXES,
     SQ02_TRACKED_PATHS,
+    pin_migration_allowed,
     unexpected_scope_paths,
 )
 
@@ -223,7 +224,18 @@ def source_identity(root: Path, output: Path, expected_sha: str, comparison_base
     if not re.fullmatch(r"[0-9a-f]{40}", comparison_base_sha):
         fail("CI_SOURCE_IDENTITY", "comparison base SHA is invalid")
     changed = set(str(_git(root, "diff", "--name-only", f"{comparison_base_sha}..{sha}")).splitlines())
-    unexpected = unexpected_scope_paths(changed)
+    try:
+        package_text = (root / "PACKAGE.json").read_text(encoding="utf-8")
+        versions_text = (root / "versions.env").read_text(encoding="utf-8")
+    except OSError:
+        package_text = versions_text = ""
+    pin_migration = pin_migration_allowed(
+        changed,
+        comparison_base_sha=comparison_base_sha,
+        package_text=package_text,
+        versions_text=versions_text,
+    )
+    unexpected = unexpected_scope_paths(changed, pin_migration=pin_migration)
     if unexpected:
         fail("CI_SOURCE_SCOPE", "changed tracked path outside SQ-02 allowlist")
     return sha, tree
@@ -587,13 +599,15 @@ def payload(root: Path, workspace: Path, cargo: Path, rustc: Path, cargo_home: P
 
 
 def authority_scan(root: Path, receipts: dict[str, bytes], comparison_base_sha: str = BASE_SHA) -> dict[str, Any]:
-    tracked = str(_git(root, "ls-files")).splitlines()
+    tracked = set(str(_git(root, "ls-files")).splitlines())
     changed = set(str(_git(root, "diff", "--name-only", f"{comparison_base_sha}..HEAD")).splitlines())
     findings: list[dict[str, str]] = []
     for relative in sorted(changed):
         path = root / relative
         if path.is_symlink() or ".." in PurePosixPath(relative).parts:
             findings.append({"code": "E_PATH_AUTHORITY", "file": relative})
+            continue
+        if relative not in tracked:
             continue
         if relative in DOC_SCOPE_PATHS or relative.startswith(DOC_SCOPE_PREFIXES):
             continue
@@ -614,9 +628,9 @@ def authority_scan(root: Path, receipts: dict[str, bytes], comparison_base_sha: 
     catalog_copy_only = catalog_build.lstrip().startswith('copy("catalog_artifacts")') and all(
         token not in catalog_build for token in ("fuchsia_package", "fuchsia_component", "resource", "product_assembly"))
     return {
-        "audited_authority_files": sorted(relative for relative in changed if relative.endswith((".py", ".rs"))),
+        "audited_authority_files": sorted(relative for relative in changed & tracked if relative.endswith((".py", ".rs"))),
         "bounded_lexical_scan": True, "catalog_copy_only": catalog_copy_only,
-        "catalog_entry_count": len(catalog_descriptor["entries"]), "changed_files_scanned": len(changed),
+        "catalog_entry_count": len(catalog_descriptor["entries"]), "changed_files_scanned": len(changed & tracked),
         "findings": findings, "fuchsia_forbidden_edges": forbidden_edges,
         "qualification_testonly": "testonly = true" in qualification_block,
         "receipts_scanned": 8, "tracked_files_considered": len(tracked),
