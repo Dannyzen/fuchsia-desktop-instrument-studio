@@ -29,7 +29,7 @@ If you find credential-like material, open an issue and rotate immediately.
 
 See `versions.env`:
 
-- Fuchsia source: `85d1818a43cb152bf09a0a58ac571012f6ead5e7`
+- Fuchsia source: `773f2e123b0ecff7404e40dcd45c42a4db26854f`
 - Product target: `//products/workbench:workbench_slim.x64`
 
 ## Design direction

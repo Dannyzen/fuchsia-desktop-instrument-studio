@@ -127,7 +127,7 @@ def _manifest(root: Path, value: dict[str, Any], expected_sha: str, expected_tre
         reject("manifest: base SHA drift")
     if not re.fullmatch(r"[0-9a-f]{40}", value["comparison_base_sha"]):
         reject("manifest: comparison base SHA invalid")
-    if value["fuchsia_pinned_revision"] != "85d1818a43cb152bf09a0a58ac571012f6ead5e7":
+    if value["fuchsia_pinned_revision"] != "773f2e123b0ecff7404e40dcd45c42a4db26854f":
         reject("manifest: Fuchsia revision drift")
     text(value["command_schema"], "command schema")
     text(value["python_version"], "Python version")

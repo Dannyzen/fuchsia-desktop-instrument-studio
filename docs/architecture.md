@@ -18,7 +18,7 @@ The sequence is risk ordered:
 ## Proven runtime baseline
 
 - Core SDK: `33.20260816.0.1`
-- Fuchsia source: `85d1818a43cb152bf09a0a58ac571012f6ead5e7`
+- Fuchsia source: `773f2e123b0ecff7404e40dcd45c42a4db26854f`
 - Emulator: SDK-embedded QEMU `11.0.2`
 - Products booted: `minimal.x64`, `workbench_eng.x64`
 - Acceleration: KVM, observed as `-enable-kvm` and `-cpu host`

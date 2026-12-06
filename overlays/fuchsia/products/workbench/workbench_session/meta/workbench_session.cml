@@ -126,6 +126,7 @@
         {
             protocol: [
                 "fuchsia.accessibility.semantics.SemanticsManager",
+                "fuchsia.camera3.DeviceWatcher",
                 "fuchsia.diagnostics.ArchiveAccessor",
                 "fuchsia.fonts.Provider",
                 "fuchsia.intl.PropertyProvider",
@@ -340,6 +341,15 @@
             protocol: "fuchsia.component.Realm",
             from: "framework",
             to: "#element_manager",
+        },
+        {
+            config: [
+                "fuchsia.element.DefaultCollection",
+                "fuchsia.element.UrlToCollection",
+            ],
+            from: "void",
+            to: "#element_manager",
+            availability: "optional",
         },
 
         // Test-only control surface for the bounded tiling WM journey.
