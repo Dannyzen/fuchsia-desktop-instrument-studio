@@ -487,7 +487,7 @@ async fn create_settings_view(root_token: views::ViewCreationToken) -> Result<()
             Ok(Err(status)) => {
                 let error = format!(
                     "theme migration rejected: {:?}",
-                    zx::Status::from_raw(status)
+                    zx::Status::err_from_raw(status)
                 );
                 let _ = controller.record_theme_request_result(legacy, Err(error));
             }

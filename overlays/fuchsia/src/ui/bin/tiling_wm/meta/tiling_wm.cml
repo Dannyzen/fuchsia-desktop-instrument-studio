@@ -33,12 +33,28 @@
                 "fuchsia.ui.focus.FocusChainListenerRegistry",
             ],
         },
+        {
+            config: "fuchsia.instrumentstudio.tilingwm.GapPx",
+            key: "gap_px",
+            type: "uint32",
+            availability: "transitional",
+            default: 12,
+        },
+        {
+            config: "fuchsia.instrumentstudio.tilingwm.ActiveBorderPx",
+            key: "active_border_px",
+            type: "uint32",
+            availability: "transitional",
+            default: 3,
+        },
+        {
+            config: "fuchsia.instrumentstudio.tilingwm.WrapFocus",
+            key: "wrap_focus",
+            type: "bool",
+            availability: "transitional",
+            default: true,
+        },
     ],
-    config: {
-        gap_px: { type: "uint32" },
-        active_border_px: { type: "uint32" },
-        wrap_focus: { type: "bool" },
-    },
     expose: [
         {
             protocol: [ "fuchsia.element.GraphicalPresenter" ],

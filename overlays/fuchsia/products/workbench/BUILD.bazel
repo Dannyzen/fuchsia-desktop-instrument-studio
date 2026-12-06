@@ -289,7 +289,7 @@ fuchsia_product_configuration(
             },
             "connectivity": {
                 "network": {
-                    "netstack_tcp_gro_enabled": True,
+                    "networking": "standard",
                     "netcfg_config_path": "LABEL(//src/connectivity/policy/netcfg/config:netcfg_default.json5)",
                     "include_tun": False,
                     "netstack_multi_vmo": True,

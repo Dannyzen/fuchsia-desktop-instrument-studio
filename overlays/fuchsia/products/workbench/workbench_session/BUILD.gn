@@ -15,27 +15,9 @@ fuchsia_component("workbench_session_component") {
   cm_label = ":workbench_session_component_manifest"
 }
 
-fuchsia_structured_config_values("workbench_element_manager_config") {
-  cm_label = "//src/session/bin/element_manager:manifest"
-  component_name = "element_manager"
-  values = {
-    url_to_collection = [
-      "fuchsia-pkg://fuchsia.com/fuchsia_browser#meta/fuchsia_browser.cm|browser_elements",
-      "fuchsia-pkg://fuchsia.com/fuchsia_files#meta/fuchsia_files.cm|files_elements",
-      "fuchsia-pkg://fuchsia.com/fuchsia_settings#meta/fuchsia_settings.cm|settings_elements",
-      "fuchsia-pkg://fuchsia.com/fuchsia_settings_failure#meta/fuchsia_settings_failure.cm|settings_elements",
-      "fuchsia-pkg://fuchsia.com/fuchsia_terminal#meta/fuchsia_terminal.cm|terminal_elements",
-    ]
-    default_collection = "elements"
-  }
-}
-
 fuchsia_package("workbench_element_manager") {
   package_name = "workbench_element_manager"
-  deps = [
-    ":workbench_element_manager_config",
-    "//src/session/bin/element_manager:element_manager_comp",
-  ]
+  deps = [ "//src/session/bin/element_manager:element_manager_comp" ]
 }
 
 fuchsia_package("workbench_session") {

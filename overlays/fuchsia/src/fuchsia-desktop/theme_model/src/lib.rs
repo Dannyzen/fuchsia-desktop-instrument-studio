@@ -20,10 +20,13 @@ pub const SEMANTIC_ASSET_LIMIT: usize = 64;
 pub const DECODED_ASSET_BYTES_LIMIT: usize = 524_288;
 pub const DECODED_ASSETS_TOTAL_BYTES_LIMIT: usize = 4_194_304;
 pub const RUNTIME_SNAPSHOT_BYTES_LIMIT: usize = 524_288;
+#[cfg(test)]
 pub(crate) const COMPILED_PACK_BYTES_UNIT: &str =
     "canonical_utf8_package_file_bytes_including_final_lf";
+#[cfg(test)]
 pub(crate) const RUNTIME_SNAPSHOT_BYTES_UNIT: &str =
     "retained_canonical_utf8_package_file_bytes_including_final_lf";
+#[cfg(test)]
 pub(crate) const LIMIT_RELATIONS: [(&str, &str, usize, &str); 1] = [(
     "compiled_pack_bytes",
     "runtime_snapshot_bytes",

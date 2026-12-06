@@ -40,7 +40,7 @@ class ScopeTests(unittest.TestCase):
             "overlays/fuchsia/src/fuchsia-desktop/desktop_ui/src/tokens.rs"
         ]))
         self.assertTrue(sq02_changed([
-            "overlays/fuchsia/src/ui/bin/tiling_wm/src/main.rs"
+            "overlays/fuchsia/src/ui/bin/tiling_wm/src/instrument_studio_main.rs"
         ]))
 
     def test_initial_multicommit_push_uses_default_branch_merge_base(self):

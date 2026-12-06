@@ -1,0 +1,24 @@
+diff --git a/src/starnix/containers/alpine/BUILD.gn b/src/starnix/containers/alpine/BUILD.gn
+--- a/src/starnix/containers/alpine/BUILD.gn
++++ b/src/starnix/containers/alpine/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//build/bazel/export_fuchsia_package_to_bazel.gni")
+ import("//src/starnix/build/starnix_docker_container.gni")
+ 
+ group("alpine") {
+@@ -24,4 +25,12 @@ if (target_cpu == "x64" || target_cpu == "arm64") {
+       "container",
+     ]
+   }
++
++  export_fuchsia_package_to_bazel("alpine_package_bazel") {
++    package = ":alpine_package"
++    visibility = [
++      "//products/workbench:*",
++      "//src/starnix/containers/alpine:*",
++    ]
++  }
+ }

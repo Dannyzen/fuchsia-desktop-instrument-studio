@@ -85,6 +85,30 @@
             persistent_storage: true,
         },
     ],
+    capabilities: [
+        {
+            config: "fuchsia.element.UrlToCollection",
+            type: "vector",
+            max_count: 100,
+            element: {
+                type: "string",
+                max_size: 512,
+            },
+            value: [
+                "fuchsia-pkg://fuchsia.com/fuchsia_browser#meta/fuchsia_browser.cm|browser_elements",
+                "fuchsia-pkg://fuchsia.com/fuchsia_files#meta/fuchsia_files.cm|files_elements",
+                "fuchsia-pkg://fuchsia.com/fuchsia_settings#meta/fuchsia_settings.cm|settings_elements",
+                "fuchsia-pkg://fuchsia.com/fuchsia_settings_failure#meta/fuchsia_settings_failure.cm|settings_elements",
+                "fuchsia-pkg://fuchsia.com/fuchsia_terminal#meta/fuchsia_terminal.cm|terminal_elements",
+            ],
+        },
+        {
+            config: "fuchsia.element.DefaultCollection",
+            type: "string",
+            max_size: 512,
+            value: "elements",
+        },
+    ],
     offer: [
         {
             protocol: "fuchsia.instrumentstudio.theme.NativeTheme",
@@ -347,9 +371,8 @@
                 "fuchsia.element.DefaultCollection",
                 "fuchsia.element.UrlToCollection",
             ],
-            from: "void",
+            from: "self",
             to: "#element_manager",
-            availability: "optional",
         },
 
         // Test-only control surface for the bounded tiling WM journey.

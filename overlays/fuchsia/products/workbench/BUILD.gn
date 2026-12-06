@@ -49,8 +49,6 @@ if (current_cpu == "x64") {
     bazel_inputs_from_gn = [
       "//boards/x64:x64.bazel_input",
       "//products/workbench/workbench_session:workbench_session_bazel_inputs",
-      "//src/chromium:web_engine_bazel",
-      "//src/fonts/asset_providers:bazel_inputs",
       "//src/fuchsia-desktop/terminal:package_bazel",
     ]
   }
@@ -68,8 +66,6 @@ if (current_cpu == "x64") {
     bazel_inputs_from_gn = [
       "//boards/x64:x64.bazel_input",
       "//products/workbench/workbench_session:workbench_session_bazel_inputs",
-      "//src/chromium:web_engine_bazel",
-      "//src/fonts/asset_providers:bazel_inputs",
       "//src/starnix/containers/alpine:alpine_package_bazel",
       "//src/fuchsia-desktop/agent-linux:package_bazel",
       "//src/fuchsia-desktop/agent-linux:gui_package_bazel",
@@ -96,8 +92,6 @@ if (current_cpu == "arm64") {
     bazel_inputs_from_gn = [
       "//boards/arm64:arm64.bazel_input",
       "//products/workbench/workbench_session:workbench_session_bazel_inputs",
-      "//src/chromium:web_engine_bazel",
-      "//src/fonts/asset_providers:bazel_inputs",
       "//src/fuchsia-desktop/terminal:package_bazel",
     ]
   }
@@ -112,8 +106,6 @@ if (current_cpu == "arm64") {
     bazel_elf_sizes_target = "//products/workbench:elf_sizes.vim3"
     bazel_inputs_from_gn = [
       "//products/workbench/workbench_session:workbench_session_bazel_inputs",
-      "//src/chromium:web_engine_bazel",
-      "//src/fonts/asset_providers:bazel_inputs",
       "//src/fuchsia-desktop/terminal:package_bazel",
       "//boards/vim3:bazel_inputs",
     ]

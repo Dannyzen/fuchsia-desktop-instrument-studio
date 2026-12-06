@@ -16,13 +16,17 @@ use fuchsia_scenic::flatland::IdGenerator;
 pub struct ChromeState {
     pub tile_count: u32,
     pub confirmed_focus: String,
+    #[cfg_attr(not(test), allow(dead_code))]
     pub order: Vec<String>,
     pub gap_px: u32,
+    #[cfg_attr(not(test), allow(dead_code))]
     pub active_border_px: u32,
     pub present_count: u64,
+    #[cfg_attr(not(test), allow(dead_code))]
     pub tile_titles: Vec<TileTitle>,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Debug, Default)]
 pub struct TileTitle {
     pub x: i32,
@@ -86,9 +90,6 @@ impl Bar {
         Ok(())
     }
 
-    fn hide(&self, flatland: &ui_comp::FlatlandProxy) -> Result<(), Error> {
-        self.layout(flatland, -64, -64, 1, 1, rgba(0.0, 0.0, 0.0, 0.0))
-    }
 }
 
 fn rgba(r: f32, g: f32, b: f32, a: f32) -> ui_comp::ColorRgba {

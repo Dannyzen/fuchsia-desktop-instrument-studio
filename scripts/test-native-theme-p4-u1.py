@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SESSION = ROOT / "overlays/fuchsia/products/workbench/workbench_session/meta/workbench_session.cml"
 TILING_CML = ROOT / "overlays/fuchsia/src/ui/bin/tiling_wm/meta/tiling_wm.cml"
-TILING_MAIN = ROOT / "overlays/fuchsia/src/ui/bin/tiling_wm/src/main.rs"
+TILING_MAIN = ROOT / "overlays/fuchsia/src/ui/bin/tiling_wm/src/instrument_studio_main.rs"
 TILING_BUILD = ROOT / "overlays/fuchsia/src/ui/bin/tiling_wm/BUILD.gn"
 TILING_OBSERVABILITY = ROOT / "overlays/fuchsia/src/ui/bin/tiling_wm/src/observability.rs"
 TOKENS = ROOT / "overlays/fuchsia/src/fuchsia-desktop/desktop_ui/src/tokens.rs"

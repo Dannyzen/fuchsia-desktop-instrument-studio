@@ -422,7 +422,6 @@ async fn create_browser_view(
         fmath::Vec_ { x: 64, y: 16 },
     )?;
     }
-    let btn = if narrow { 28 } else { 40 };
     let addr_x = if narrow { 8 } else { 116 };
     let address_width = if narrow {
         size.width.saturating_sub(16).max(48)
