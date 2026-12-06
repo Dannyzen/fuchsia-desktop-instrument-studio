@@ -22,6 +22,12 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/native_theme"))
 import sq02_harness as h  # noqa: E402
+from sq02_scope import (  # noqa: E402
+    PIN_MIGRATION_BASE_SHA,
+    PIN_MIGRATION_FUCHSIA_SHA,
+    PIN_MIGRATION_INTEGRATION_SHA,
+    PIN_MIGRATION_PATHS,
+)
 
 
 def launcher_module():
@@ -248,6 +254,53 @@ class CoreTests(unittest.TestCase):
         with mock.patch.object(h, "_git", side_effect=fake_git), self.assertRaises(h.QualificationError):
             h.source_identity(ROOT, ROOT / "artifacts/quality/sq-02", sha, "not-a-sha")
 
+    def test_source_identity_guards_fixed_pin_migration_and_unrelated_paths(self):
+        sha = "1" * 40
+        tree = "2" * 40
+        changed = PIN_MIGRATION_PATHS | {"tools/native_theme/sq02_harness.py"}
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            package = root / "PACKAGE.json"
+            versions = root / "versions.env"
+            package.write_text(json.dumps({"fuchsia_source_git_revision": PIN_MIGRATION_FUCHSIA_SHA}))
+            versions.write_text(
+                f"FUCHSIA_SOURCE_GIT_REVISION={PIN_MIGRATION_FUCHSIA_SHA}\n"
+                f"FUCHSIA_INTEGRATION_GIT_REVISION={PIN_MIGRATION_INTEGRATION_SHA}\n"
+            )
+
+            def responses(paths):
+                return {
+                    ("rev-parse", "HEAD"): sha + "\n",
+                    ("rev-parse", "HEAD^{tree}"): tree + "\n",
+                    ("status", "--porcelain=v1", "--untracked-files=all"): "",
+                    ("diff", "--name-only", f"{PIN_MIGRATION_BASE_SHA}..{sha}"): "\n".join(sorted(paths)) + "\n",
+                }
+
+            with mock.patch.object(h, "_git", side_effect=lambda _root, *args: responses(changed)[args]):
+                self.assertEqual(h.source_identity(root, Path("/outside"), sha, PIN_MIGRATION_BASE_SHA), (sha, tree))
+
+            versions.write_text("FUCHSIA_SOURCE_GIT_REVISION=" + "0" * 40 + "\n")
+            with mock.patch.object(h, "_git", side_effect=lambda _root, *args: responses(changed)[args]), \
+                 self.assertRaises(h.QualificationError) as caught:
+                h.source_identity(root, Path("/outside"), sha, PIN_MIGRATION_BASE_SHA)
+            self.assertEqual(caught.exception.classification, "CI_SOURCE_SCOPE")
+
+            versions.write_text(
+                f"FUCHSIA_SOURCE_GIT_REVISION={PIN_MIGRATION_FUCHSIA_SHA}\n"
+                f"FUCHSIA_INTEGRATION_GIT_REVISION={PIN_MIGRATION_INTEGRATION_SHA}\n"
+            )
+            unrelated = changed | {"overlays/fuchsia/src/fuchsia-desktop/unrelated.txt"}
+            with mock.patch.object(h, "_git", side_effect=lambda _root, *args: responses(unrelated)[args]), \
+                 self.assertRaises(h.QualificationError) as caught:
+                h.source_identity(root, Path("/outside"), sha, PIN_MIGRATION_BASE_SHA)
+            self.assertEqual(caught.exception.classification, "CI_SOURCE_SCOPE")
+
+            package.unlink()
+            with mock.patch.object(h, "_git", side_effect=lambda _root, *args: responses(changed)[args]), \
+                 self.assertRaises(h.QualificationError) as caught:
+                h.source_identity(root, Path("/outside"), sha, PIN_MIGRATION_BASE_SHA)
+            self.assertEqual(caught.exception.classification, "CI_SOURCE_SCOPE")
+
     def test_two_git_archive_materializations_have_exact_tracked_bytes(self):
         with tempfile.TemporaryDirectory() as td:
             base = Path(td)
@@ -468,10 +521,13 @@ class CoreTests(unittest.TestCase):
             (fake / "clean.py").write_text("pass\n"); (fake / "private.py").write_bytes(b"/" + b"home/example")
             (fake / "badlink").symlink_to(fake / "clean.py")
             def fake_git(_root, *args):
-                return "tracked\n" if args == ("ls-files",) else "badlink\nclean.py\nprivate.py\n"
+                if args == ("ls-files",):
+                    return "badlink\nclean.py\nprivate.py\n"
+                return "badlink\nclean.py\ndeleted.json5\nprivate.py\n"
             with mock.patch.object(h, "_git", side_effect=fake_git):
                 scan = h.authority_scan(fake, {"receipt.json": b"/" + b"home/example"})
             self.assertGreaterEqual(len(scan["findings"]), 3)
+            self.assertEqual(scan["changed_files_scanned"], 3)
             with mock.patch.object(h, "_git", side_effect=fake_git):
                 h.authority_scan(fake, {"clean-receipt.json": b"{}\n"})
             (fake / "README.md").write_bytes(b"/" + b"srv/bigs-runtime/workspaces/projects/fuchsia-desktop-mvp")
