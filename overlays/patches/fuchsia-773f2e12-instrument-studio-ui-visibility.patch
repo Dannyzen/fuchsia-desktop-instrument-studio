@@ -1,0 +1,154 @@
+diff --git a/src/lib/ui/carnelian/BUILD.bazel b/src/lib/ui/carnelian/BUILD.bazel
+--- a/src/lib/ui/carnelian/BUILD.bazel
++++ b/src/lib/ui/carnelian/BUILD.bazel
+@@ -82,12 +82,14 @@ rustc_library(
+     # @bazel2gn:skip
+     rustc_flags = _CARNELIAN_PERFORMANCE_RUSTC_FLAGS,
+     visibility = [
+         "//src/bringup/bin/virtcon:__pkg__",
++        "//src/fuchsia-desktop:__subpackages__",
+         "//src/lib/ui:__subpackages__",
+         "//src/recovery/lib/recovery-ui:__pkg__",
+         "//src/recovery/progress-ui:__pkg__",
+         "//src/recovery/system:__subpackages__",
+         "//src/ui/bin/devscreen:__pkg__",
+         "//src/ui/bin/terminal:__pkg__",
++        "//src/ui/bin/tiling_wm:__pkg__",
+         "//src/ui/tests/integration_graphics_tests/carnelian-pixel-tests/carnelian_pixel_client:__pkg__",
+     ],
+     deps = [
+diff --git a/src/lib/ui/carnelian/BUILD.gn b/src/lib/ui/carnelian/BUILD.gn
+--- a/src/lib/ui/carnelian/BUILD.gn
++++ b/src/lib/ui/carnelian/BUILD.gn
+@@ -407,12 +407,14 @@ rustc_library("carnelian") {
+   proc_macro_deps = [ "//third_party/rust_crates:async-trait" ]
+   visibility = [
+     ":*",
+     "//src/bringup/bin/virtcon:*",
++    "//src/fuchsia-desktop/*",
+     "//src/lib/ui/*",
+     "//src/recovery/lib/recovery-ui:*",
+     "//src/recovery/progress-ui:*",
+     "//src/recovery/system/*",
+     "//src/ui/bin/devscreen:*",
+     "//src/ui/bin/terminal:*",
++    "//src/ui/bin/tiling_wm:*",
+     "//src/ui/tests/integration_graphics_tests/carnelian-pixel-tests/carnelian_pixel_client:*",
+   ]
+   deps = [
+diff --git a/src/lib/ui/fuchsia-framebuffer/BUILD.bazel b/src/lib/ui/fuchsia-framebuffer/BUILD.bazel
+--- a/src/lib/ui/fuchsia-framebuffer/BUILD.bazel
++++ b/src/lib/ui/fuchsia-framebuffer/BUILD.bazel
+@@ -18,9 +18,11 @@ rustc_library(
+     ],
+     edition = "2024",
+     visibility = [
++        "//src/fuchsia-desktop:__subpackages__",
+         "//src/lib/ui/carnelian:__pkg__",
+         "//src/starnix/modules/framebuffer:__pkg__",
++        "//src/ui/bin/tiling_wm:__pkg__",
+         "//src/ui/examples/flatland-rainbow:__pkg__",
+         "//src/virtualization/bin/vmm/device/virtio_gpu:__pkg__",
+     ],
+     deps = [
+diff --git a/src/lib/ui/fuchsia-framebuffer/BUILD.gn b/src/lib/ui/fuchsia-framebuffer/BUILD.gn
+--- a/src/lib/ui/fuchsia-framebuffer/BUILD.gn
++++ b/src/lib/ui/fuchsia-framebuffer/BUILD.gn
+@@ -79,9 +79,11 @@ rustc_library("fuchsia-framebuffer") {
+   edition = "2024"
+   visibility = [
+     ":*",
++    "//src/fuchsia-desktop/*",
+     "//src/lib/ui/carnelian:*",
+     "//src/starnix/modules/framebuffer:*",
++    "//src/ui/bin/tiling_wm:*",
+     "//src/ui/examples/flatland-rainbow:*",
+     "//src/virtualization/bin/vmm/device/virtio_gpu:*",
+   ]
+   deps = [
+diff --git a/src/lib/ui/fidl_fuchsia_ui_views_ext/BUILD.bazel b/src/lib/ui/fidl_fuchsia_ui_views_ext/BUILD.bazel
+--- a/src/lib/ui/fidl_fuchsia_ui_views_ext/BUILD.bazel
++++ b/src/lib/ui/fidl_fuchsia_ui_views_ext/BUILD.bazel
+@@ -15,6 +15,7 @@ rustc_library(
+     edition = "2024",
+     visibility = [
+         "//src/lib/ui/fidl_fuchsia_ui_focus_ext:__pkg__",
++        "//src/ui/bin/tiling_wm:__pkg__",
+         "//src/ui/lib/input_pipeline:__pkg__",
+     ],
+     deps = [
+diff --git a/src/lib/ui/fidl_fuchsia_ui_views_ext/BUILD.gn b/src/lib/ui/fidl_fuchsia_ui_views_ext/BUILD.gn
+--- a/src/lib/ui/fidl_fuchsia_ui_views_ext/BUILD.gn
++++ b/src/lib/ui/fidl_fuchsia_ui_views_ext/BUILD.gn
+@@ -44,6 +44,7 @@ rustc_library("lib") {
+   visibility = [
+     ":*",
+     "//src/lib/ui/fidl_fuchsia_ui_focus_ext:*",
++    "//src/ui/bin/tiling_wm:*",
+     "//src/ui/lib/input_pipeline:*",
+   ]
+   deps = [
+diff --git a/src/lib/ui/fuchsia-scenic/BUILD.bazel b/src/lib/ui/fuchsia-scenic/BUILD.bazel
+--- a/src/lib/ui/fuchsia-scenic/BUILD.bazel
++++ b/src/lib/ui/fuchsia-scenic/BUILD.bazel
+@@ -19,6 +19,7 @@ rustc_library(
+     ],
+     edition = "2024",
+     visibility = [
++        "//src/fuchsia-desktop:__subpackages__",
+         "//src/lib/ui/carnelian:__pkg__",
+         "//src/lib/ui/fidl_fuchsia_ui_focus_ext:__pkg__",
+         "//src/lib/ui/fidl_fuchsia_ui_views_ext:__pkg__",
+diff --git a/src/lib/ui/fuchsia-scenic/BUILD.gn b/src/lib/ui/fuchsia-scenic/BUILD.gn
+--- a/src/lib/ui/fuchsia-scenic/BUILD.gn
++++ b/src/lib/ui/fuchsia-scenic/BUILD.gn
+@@ -38,6 +38,7 @@ rustc_library("fuchsia-scenic") {
+   edition = "2024"
+   visibility = [
+     ":*",
++    "//src/fuchsia-desktop/*",
+     "//src/lib/ui/carnelian:*",
+     "//src/lib/ui/fidl_fuchsia_ui_focus_ext:*",
+     "//src/lib/ui/fidl_fuchsia_ui_views_ext:*",
+diff --git a/src/session/bin/element_manager/BUILD.bazel b/src/session/bin/element_manager/BUILD.bazel
+--- a/src/session/bin/element_manager/BUILD.bazel
++++ b/src/session/bin/element_manager/BUILD.bazel
+@@ -93,7 +93,10 @@ fx_packaged_binary(
+ 
+ fx_component(
+     name = "element_manager_comp",
+     compiled_manifest = ":manifest",
+-    visibility = ["//sdk/ctf/tests/fidl/fuchsia.element/testing/realm-factory/session:__pkg__"],
++    visibility = [
++        "//products/workbench/workbench_session:__pkg__",
++        "//sdk/ctf/tests/fidl/fuchsia.element/testing/realm-factory/session:__pkg__",
++    ],
+     deps = [":element_manager_bin_packaged"],
+ )
+ 
+diff --git a/src/session/bin/element_manager/BUILD.gn b/src/session/bin/element_manager/BUILD.gn
+--- a/src/session/bin/element_manager/BUILD.gn
++++ b/src/session/bin/element_manager/BUILD.gn
+@@ -100,6 +100,7 @@ fuchsia_component("element_manager_comp") {
+   cm_label = ":manifest"
+   visibility = [
+     ":*",
++    "//products/workbench/workbench_session:*",
+     "//sdk/ctf/tests/fidl/fuchsia.element/testing/realm-factory/session:*",
+   ]
+   deps = [ ":element_manager_bin" ]
+diff --git a/src/fonts/asset_providers/BUILD.bazel b/src/fonts/asset_providers/BUILD.bazel
+--- a/src/fonts/asset_providers/BUILD.bazel
++++ b/src/fonts/asset_providers/BUILD.bazel
+@@ -29,7 +29,10 @@ font_asset_provider(
+ 
+ font_asset_provider(
+     name = "small-open-fonts-collection",
+-    visibility = ["//products/core:__pkg__"],
++    visibility = [
++        "//products/core:__pkg__",
++        "//products/workbench:__pkg__",
++    ],
+     deps = ["//src/fonts/collections:small-open-fonts-collection"],
+ )
+ # LINT.ThenChange(BUILD.gn)

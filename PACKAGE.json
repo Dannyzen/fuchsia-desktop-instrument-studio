@@ -1,6 +1,6 @@
 {
   "name": "fuchsia-desktop-instrument-studio",
-  "fuchsia_source_git_revision": "85d1818a43cb152bf09a0a58ac571012f6ead5e7",
+  "fuchsia_source_git_revision": "773f2e123b0ecff7404e40dcd45c42a4db26854f",
   "excludes": [
     "full fuchsia tree",
     "sdk",

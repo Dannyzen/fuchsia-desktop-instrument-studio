@@ -26,6 +26,7 @@ pub enum UiAction {
     Select(usize),
 }
 
+#[cfg(test)]
 pub fn action_for_point(x: f32, y: f32) -> Option<UiAction> {
     action_for_point_in(x, y, 720.0)
 }

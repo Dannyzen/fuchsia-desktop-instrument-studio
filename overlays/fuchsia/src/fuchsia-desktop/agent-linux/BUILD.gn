@@ -95,14 +95,23 @@ resource("agent_linux_resources") {
   sources = [
     "agent-linux-init.sh",
     "agent-sshd_config",
-    "authorized_keys",
   ]
   outputs = [ "data/{{source_file_part}}" ]
 }
 
+# Keep clean-checkout product builds credential-free. The tracked template
+# contains comments only, so sshd has no accepted client key by default.
+resource("agent_linux_authorized_keys") {
+  sources = [ "authorized_keys.template" ]
+  outputs = [ "data/authorized_keys" ]
+}
+
 fuchsia_component("agent_linux_sshd") {
   manifest = "meta/agent_linux_sshd.cml"
-  deps = [ ":agent_linux_resources" ]
+  deps = [
+    ":agent_linux_authorized_keys",
+    ":agent_linux_resources",
+  ]
 }
 
 fuchsia_package("package") {

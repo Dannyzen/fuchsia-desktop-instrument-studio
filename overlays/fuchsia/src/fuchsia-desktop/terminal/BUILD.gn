@@ -65,7 +65,7 @@ fuchsia_component("component") {
   deps = [
     ":linux_console_bridge_bin",
     "//src/ui/bin/terminal:bin",
-    "//src/zircon/bin/zxsh:sh",
+    "//src/developer/zxsh:sh",
   ]
 }
 

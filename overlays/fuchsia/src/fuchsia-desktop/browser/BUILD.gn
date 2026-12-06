@@ -54,20 +54,9 @@ fuchsia_component("component") {
   deps = [ ":bin" ]
 }
 
-fuchsia_structured_config_values("default_config") {
-  cm_label = ":manifest"
-  values = {
-    html = "https://example.com/"
-    use_vulkan = false
-  }
-}
-
 fuchsia_package("package") {
   package_name = "fuchsia_browser"
-  deps = [
-    ":component",
-    ":default_config",
-  ]
+  deps = [ ":component" ]
 }
 
 export_fuchsia_package_to_bazel("package_bazel") {

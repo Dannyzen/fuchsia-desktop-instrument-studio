@@ -1,0 +1,3 @@
+# Unified diff blank context lines contain one required space.
+overlays/patches/fuchsia-773f2e12-alpine-bazel-input.patch whitespace=-trailing-space
+overlays/patches/fuchsia-773f2e12-instrument-studio-ui-visibility.patch whitespace=-trailing-space

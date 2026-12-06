@@ -49,12 +49,14 @@ def fixture() -> dict[str, dict[str, object]]:
         "comparison_base_sha": "3" * 40,
         "command_schema": "repository command v1", "environment": {"CARGO_NET_OFFLINE": "true", "LANG": "C", "LC_ALL": "C",
         "NATIVE_THEME_SQ02_NETWORK": "deny", "PYTHONHASHSEED": "0", "RUSTUP_NO_UPDATE_CHECK": "1", "TZ": "UTC"},
-        "fuchsia_pinned_revision": "85d1818a43cb152bf09a0a58ac571012f6ead5e7", "os_isolation": isolation,
+        "fuchsia_pinned_revision": "773f2e123b0ecff7404e40dcd45c42a4db26854f", "os_isolation": isolation,
         "python_dependencies": {"coverage": "7.6.12", "jsonschema": "4.25.1"}, "python_version": "3.12.9",
         "source_sha": sha, "source_tree": tree,
-        "toolchain": {"cargo": {"binary_sha256": binary, "name": "cargo", "version": "cargo 1.99.0-nightly"},
-                      "origin": "project-fuchsia-prebuilt", "rust_channel": "nightly-2026-08-13",
-                      "rustc": {"binary_sha256": binary, "name": "rustc", "version": "rustc 1.99.0-nightly"}},
+        "toolchain": {"cargo": {"binary_sha256": binary, "name": "cargo",
+                                  "version": "cargo 1.99.0-nightly (eb98b54bc 2026-08-11)"},
+                      "origin": "hosted-official-nightly", "rust_channel": "nightly-2026-08-13",
+                      "rustc": {"binary_sha256": binary, "name": "rustc",
+                                  "version": "rustc 1.99.0-nightly (c98d0cb27 2026-08-12)"}},
         "tracked_source_hashes": tracked,
     }
     packages = [{"bytes": 10000 + index, "file": f"package-{index}.json", "id": f"package-{index}",
@@ -158,6 +160,43 @@ class ReceiptTests(unittest.TestCase):
         value = copy.deepcopy(base); first = next(iter(value["tracked_source_hashes"])); value["tracked_source_hashes"][first] = "f" * 64; mutations.append(value)
         value = copy.deepcopy(base); value["qualification_inputs"]["catalog"] = {"../bad": {"bytes": 1, "sha256": "0" * 64}}; mutations.append(value)
         for value in mutations:
+            self.assert_bad(v._manifest, ROOT, value, sha, tree)
+
+    def test_toolchain_version_admission_is_exact_and_origin_bound(self):
+        sha, tree = git("rev-parse", "HEAD"), git("rev-parse", "HEAD^{tree}")
+
+        hosted = fixture()["source-toolchain-manifest.json"]
+        v._manifest(ROOT, hosted, sha, tree)
+
+        fuchsia = copy.deepcopy(hosted)
+        fuchsia["toolchain"].update(
+            origin="project-fuchsia-prebuilt",
+            cargo={"binary_sha256": "1" * 64, "name": "cargo",
+                   "version": "cargo 1.102.0-nightly (ae8f06eb4 2026-11-21)"},
+            rustc={"binary_sha256": "2" * 64, "name": "rustc",
+                   "version": "rustc 1.102.0-nightly (058c70105 2026-11-24)"},
+        )
+        v._manifest(ROOT, fuchsia, sha, tree)
+
+        rejected = []
+        mixed = copy.deepcopy(fuchsia)
+        mixed["toolchain"]["cargo"]["version"] = hosted["toolchain"]["cargo"]["version"]
+        rejected.append(mixed)
+        historical_under_fuchsia = copy.deepcopy(hosted)
+        historical_under_fuchsia["toolchain"]["origin"] = "project-fuchsia-prebuilt"
+        rejected.append(historical_under_fuchsia)
+        wrong = copy.deepcopy(fuchsia)
+        wrong["toolchain"]["rustc"]["version"] = "rustc 1.101.0-nightly (058c70105 2026-11-24)"
+        rejected.append(wrong)
+        spoofed = copy.deepcopy(hosted)
+        spoofed["toolchain"]["cargo"]["version"] += "-spoofed"
+        spoofed["toolchain"]["rustc"]["version"] += "-spoofed"
+        rejected.append(spoofed)
+        invalid_hash = copy.deepcopy(fuchsia)
+        invalid_hash["toolchain"]["cargo"]["binary_sha256"] = "not-a-hash"
+        rejected.append(invalid_hash)
+
+        for value in rejected:
             self.assert_bad(v._manifest, ROOT, value, sha, tree)
 
     def test_every_component_rejection_branch(self):

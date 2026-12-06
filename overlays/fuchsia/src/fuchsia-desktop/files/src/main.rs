@@ -19,7 +19,7 @@ mod files_core;
 mod files_ui;
 mod text_surface;
 
-use files_core::{Entry, EntryKind, FilesController, RootedFiles};
+use files_core::{Entry, FilesController, RootedFiles};
 use files_ui::{action_for_point_in, UiAction, MAX_VISIBLE_ROWS, CELL_H, GRID_COLS, GRID_GAP, GRID_PAD, GRID_TOP};
 use text_surface::{TextStyle, TextSurface};
 
@@ -257,6 +257,7 @@ async fn create_files_view(root_token: views::ViewCreationToken) -> Result<(), E
             (512, 88, "Delete"),
         ]
     };
+    #[allow(clippy::collection_is_never_read)]
     let mut static_text = Vec::new();
     for (index, (x, width, label)) in button_specs.iter().enumerate() {
         let by = if narrow && index >= 4 { 140 } else { 88 };
@@ -344,7 +345,7 @@ async fn create_files_view(root_token: views::ViewCreationToken) -> Result<(), E
             None
         }
     };
-    let title = match TextSurface::new_with_style(
+    let _title = match TextSurface::new_with_style(
         &flatland,
         &root,
         flatland::TransformId { value: 504 },
@@ -485,8 +486,6 @@ async fn create_files_view(root_token: views::ViewCreationToken) -> Result<(), E
             },
         }
     }
-    drop((title, static_text, dynamic));
-    Ok(())
 }
 
 async fn serve_view_provider(mut stream: ViewProviderRequestStream) -> Result<(), Error> {

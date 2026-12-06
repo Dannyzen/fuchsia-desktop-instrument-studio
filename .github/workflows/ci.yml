@@ -4,7 +4,7 @@ on:
   pull_request:
 jobs:
   public-readiness:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +64,7 @@ jobs:
           python3 scripts/test-narrow-app-layout.py
           python3 scripts/test-tile-identity.py
           PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-font-chrome-source.py
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-fuchsia-main-773f2e12-port.py
           PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-fuchsia-studio-help.py
           test -f docs/evidence/instrument-studio-responsive-20260819T030934Z/vision-comparison.md
           test -f docs/evidence/instrument-studio-ocr-labels-20260819T025833Z/vision-comparison.md
